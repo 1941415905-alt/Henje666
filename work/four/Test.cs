@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 public sealed partial class Room{
+    partial void IsTest(ref bool testing){testing=true;}
     static string root=AppDomain.CurrentDomain.BaseDirectory;
     static void Log(string s){File.AppendAllText(root+"result.log",s+"\n");}
     static partial void SetupTest(ref string dir){dir=root+"Save"+Environment.GetEnvironmentVariable("ROOM_QA");}
@@ -22,6 +23,21 @@ public sealed partial class Room{
         core.NavigationCompleted+=async (o,a)=>{
             try{
                 await WaitJS(core,"document.querySelector('#stage canvas')&&localStorage.getItem('sunny.room.layout4')");
+                Check(DesktopHost()!=zero,"找到系统桌面宿主");
+                Wallpaper(true);
+                Check(host!=zero&&GetParent(Handle)==host,"嵌入真实桌面层");
+                Wallpaper(false);
+                Check(GetParent(Handle)==zero&&!File.Exists(wallFile),"恢复独立窗口");
+                var folder=Path.Combine(data,"模拟桌面");
+                Directory.CreateDirectory(folder);
+                var demo=Path.Combine(folder,"示例.txt");
+                File.WriteAllText(demo,"测试");
+                Check(Scan(folder)&&desktop.Count==1&&desktop[0].id==DesktopEntry(demo).id,"同步桌面文件");
+                File.Delete(demo);
+                Check(Scan(folder)&&desktop.Count==0,"同步移除");
+                await core.ExecuteScriptAsync("document.querySelector('#prefs5').click()");
+                await WaitJS(core,"document.querySelector('#config5').open&&document.querySelectorAll('#config5 input').length>=10");
+                await core.ExecuteScriptAsync("document.querySelector('#config5').close()");
                 Check(LocalApp(DefaultFile("phone"))&&LocalApp(DefaultFile("game")),"微信及 Steam 快捷方式路径");
                 string file=root+"unit.lnk";
                 if(list.Count==0){

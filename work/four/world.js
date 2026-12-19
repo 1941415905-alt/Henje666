@@ -234,7 +234,7 @@ const dayLabels=[['auto','自动'],['day','白天'],['dusk','黄昏'],['night','
 const weatherBtn=button($('#light'),'天气',weatherMenu);
 weatherBtn.id='skyOpen';
 const tuneBtn=button($('#light'),'♫',musicMenu);tuneBtn.id='nowPlaying';tuneBtn.title='打开唱片机';
-$('[data-mode="auto"]').title='按电脑时间，早 6 点白天，下午 5 点黄昏，晚 6 点夜晚';
+$('[data-mode="auto"]').title='按电脑时间，5:30 至 6:30 日出，17 至 18 点日落';
 $('#stopGame').onclick=dismissKitten;
 function saveSky(){
  sky.dirty=true;clock();

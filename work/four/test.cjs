@@ -7,7 +7,12 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
  await p.addInitScript(()=>{window.posts=[];let recv;window.chrome.webview={addEventListener:(id,cb)=>recv=cb,postMessage:d=>{posts.push(d);if(d.action==='init')recv({data:{items:[{id:'widget',name:'示例'}]}})}}});
  await p.goto(require('url').pathToFileURL(require('path').resolve('app.html')).href);
  const wait=t=>p.waitForTimeout(t),check=()=>p.evaluate(()=>check4()),room=()=>p.evaluate(()=>roomTest()),snap=f=>p.screenshot({path:f+'.jpg'}),key=k=>p.keyboard.press(k),click=s=>p.click(s);
- await wait(1100);let init=await check();console.log(JSON.stringify(init));await snap('full');
+ await wait(1100);let init=await check();console.log(JSON.stringify(init));await snap("full");
+ await click("#prefs5");
+ await p.locator("#light5 input").first().fill("146");
+ await p.locator("#fps5").selectOption("60");
+ await click("#done5");
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.sunny5).power),146);
  for(let game of ['toy','chase']){
   await key('p');await click('[data-trick="'+game+'"]');await wait(800);
   const goals=(await check()).goals;

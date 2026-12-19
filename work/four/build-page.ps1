@@ -2,7 +2,7 @@ param([switch]$DebugRoom)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $modules = 'room,interaction,panel,pet,world'
+    $modules = 'room,preferences,interaction,panel,pet,world,settings'
     if ($DebugRoom) { $modules += ',debug' }
     node -e "const f=require('fs');f.writeFileSync('all.js',process.argv[1].split(',').map(n=>f.readFileSync(n+'.js','utf8')).join('\n').replaceAll('./cannon/','../cannon/').replaceAll('./three/','../three/'))" $modules
     if ($LASTEXITCODE) { throw '拼接失败' }

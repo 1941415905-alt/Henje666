@@ -111,6 +111,7 @@ function renderApps(){
  const actions=document.createElement('div');actions.className='tools';c.append(actions);
  const block=icons.find(o=>o.key===e.id);
  if(block)button(actions,'收进衣柜',()=>{storeBlock(block);renderApps()});
+ if(e.id.startsWith('desk'))continue;
  button(actions,e.pinned?'取消固定':'固定到电脑',()=>send('pin',e.id));
  button(actions,removing===e.id?'确认移除':'移除',()=>{
  if(removing===e.id){send('remove',e.id);removing=''}
@@ -134,7 +135,7 @@ $('#organize').onclick=()=>{organizing=!organizing;removing='';renderApps()};
 $('#addSoft').onclick=()=>send('add');
 if(bridge){
  bridge.addEventListener('message',e=>{
- const d=e.data;
+ const d=e.data; applyDesktop5(d);
  if(d.bindings){links=d.bindings;defaults=d.defaults||{};hot=null;hovered=null;$('#name').hidden=true}
  if(Array.isArray(d.items)){entries=d.items;refreshLayout();renderApps();loadShelf()}
  if(d.message)notice(d.message)

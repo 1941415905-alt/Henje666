@@ -256,6 +256,7 @@ function dismissKitten(){
  stopTracking();toggleKittenMenu(false);banner.hidden=true
 }
 function strokeKitten(){
+ effect5("cat");
  toggleKittenMenu(true);
  if(state==='lift'||state==='jump'){sayPet('等我落地呀');return}
  startTask('pet');scores(2);sayPet('♥  呼噜噜');hintCat('按住小橘可拖到床、床头柜、书桌、衣柜顶或地面。');
@@ -363,7 +364,7 @@ function startTask(key){
 function nextMotion(){
  if(route.length){
   const next=route.shift();
-  if(next.kind==='walk'){
+  if(next.kind==='walk'){effect5('step');
    travel=next;transition('walk');facePoint(next.end)
   }else{
    const high=zone==='cabinet'||next.zone==='cabinet';

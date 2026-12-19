@@ -52,13 +52,13 @@ function tell(t,ms=2650){
 }
 function clock(){
  const d=new Date(),h=d.getHours();
- dark=mode==='dusk'||mode==='auto'&&h===17?.48:+(mode==='night'||(mode==='auto'&&(h>=18||h<6)));
+ dark=mode==='dusk'?.48:mode==='auto'?dayShade(h+d.getMinutes()/60):Number(mode==='night');
  root.classList.toggle('night',dark===1);
  root.classList.toggle('dusk',dark===.48);
  root.classList.toggle('overcast',sky.weather!=='sun'&&dark===0);
  const time=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  if(lastClock!==time){$('time').textContent=time;lastClock=time}
- $('#period').textContent=dark===1?'夜晚':dark?'黄昏':'白天';modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ $('#period').textContent=dark===1?'夜晚':dark?(mode==='auto'&&h<12?'日出':'黄昏'):'白天';modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
 }
 function light(t){
  if(blend===t&&!sky.dirty)return;blend=t;sky.dirty=false;
@@ -73,7 +73,10 @@ function light(t){
  views[0].material.color.set(rain?0x91b4d9:snowing?0xcbe4ff:0xffffff).lerp(new T.Color(0xff8949),dusk);
  views[1].material.opacity=t*(1-.55*dusk);
  views[1].material.color.set(0xffffff).lerp(new T.Color(0xff9b72),dusk);
- const lights=sky.lamps.map(v=>v===null?t:Number(v));
+ const lights=sky.lamps.map(v=>(v===null?t:Number(v))*prefs.power/100);
+ const tint5=new T.Color(prefs.hue).lerp(new T.Color(prefs.warm>50?0xff913d:0x87bdff),Math.abs(prefs.warm-50)/65);
+ for(const lamp of [...lampLights,deskGlow,bedGlow])lamp.color.copy(tint5);
+ for(const bulb of bulbs)bulb.emissive.copy(tint5);
  for(let i=0;i<2;i++){const v=lights[i];bulbs[i].emissiveIntensity=.025+1.76*v;lampLights[i].intensity=(i?4.1:2.98)*v;halos[i].material.opacity=v*.39}
  deskGlow.intensity=3.67*lights[1];bedGlow.intensity=1.72*lights[0]
 }
@@ -296,11 +299,12 @@ function step(){
 let prev=performance.now(),acc=0,elapsed=0;
 function render(now){
  requestAnimationFrame(render);
- const ms=now-prev;if(ms<0||document.hidden)return;
+ const ms=now-prev;if(ms<1000/prefs.fps-1||window.roomHalted||document.hidden)return;
  const doorTarget=Number(modePanel==='closet');
  const changed=!!(drag||anim||doorAmount!==doorTarget||blend!==dark||icons.some(o=>o.body.sleepState!==C.Body.SLEEPING));
  if(!changed&&ms<31)return;
  const dt=Math.min(ms*.001,.06);prev=now;elapsed+=dt;
+ if(doorAmount===0&&doorTarget)effect5("door");
  if(doorAmount!==doorTarget){
   doorAmount+=clamp(doorTarget-doorAmount,-dt*1.61,dt*1.61);
   const k=doorAmount**2*(3-2*doorAmount);
@@ -324,6 +328,7 @@ function render(now){
  if(changed)shadows();
  animateRoom(dt,elapsed);
  breeze(elapsed);
+ ambient5.intensity=prefs.pulse/50*(1+.32*Math.sin(elapsed*1.3));ambient5.color.set(prefs.hue);
  gl.render(scene,cam)
 }
 requestAnimationFrame(render);

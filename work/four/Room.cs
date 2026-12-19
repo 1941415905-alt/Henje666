@@ -67,6 +67,7 @@ public sealed partial class Room : Form {
         return Path.Combine(data,"Links",id.ToString("N")+".lnk");
     }
     string AppPath(Shortcut e){
+        if(e.id.StartsWith("desk"))return e.source;
         return String.Equals(Path.GetExtension(e.source),".lnk",StringComparison.OrdinalIgnoreCase)?LinkPath(e):e.source;
     }
     string GetIcon(Shortcut e){
@@ -98,7 +99,7 @@ public sealed partial class Room : Form {
     }
     void Notify(string text,bool include){
         if(IsDisposed||browser.CoreWebView2==null)return;
-        var items=include?list.Select(a=>new {a.id,a.name,a.pinned,icon=GetIcon(a)}).ToArray():null;
+        var items=include?AllItems().Select(a=>new {a.id,a.name,a.pinned,icon=GetIcon(a)}).ToArray():null;
         browser.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {message=text,items=items}));
     }
     void Store(IEnumerable<string> files,bool pin){
@@ -149,7 +150,13 @@ public sealed partial class Room : Form {
             var cmd=json.Deserialize<Cmd>(e.WebMessageAsJson);
             if(cmd==null)return;
             switch(cmd.action){
-                case "init":ShowBindings("");Notify("",true);return;
+                case "wall":if(browser.CoreWebView2.ContainsFullScreenElement){Notify("请先退出全屏模式",false);return;}Wallpaper(cmd.id=="on");return;
+                case "startup":
+                    using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(runKey)){
+                        if(cmd.id=="on")key.SetValue(title,command);else key.DeleteValue(title,false);
+                    }
+                    Report(false);return;
+                case "init":InitDesktop();ShowBindings("");Notify("",true);return;
                 case "openObject":InvokeTarget(cmd.id);return;
                 case "bindApp":SelectBinding(cmd.id,"app");return;
                 case "bindDoc":SelectBinding(cmd.id,"doc");return;
@@ -169,6 +176,8 @@ public sealed partial class Room : Form {
                     BeginInvoke((Action)(()=>{try{Choose(cmd.action=="addPin");}catch{Recover();}finally{busy=false;}}));
                     return;
             }
+            var synced=desktop.Find(a=>a.id==cmd.id);
+            if(synced!=null){if(cmd.action=="run")StartItem(synced.source,false);return;}
             var item=list.Find(a=>a.id==cmd.id);if(item==null)return;
             switch(cmd.action){
                 case "run":StartItem(AppPath(item),true);break;
@@ -191,7 +200,7 @@ public sealed partial class Room : Form {
         LoadItems();ReadBindings();
         using(var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("room.html"))
         using(var ms=new MemoryStream()){input.CopyTo(ms);page=ms.ToArray();}
-        Text="晴窗小屋 4.0";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="晴窗小屋 5.0";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;MinimumSize=new Size(840,560);
         var screen=Screen.PrimaryScreen.WorkingArea;
         Width=(int)(screen.Width*.84);Height=(int)(screen.Height*.87);
@@ -220,6 +229,7 @@ public sealed partial class Room : Form {
                 "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'");
             };
             core.ContainsFullScreenElementChanged+=(o,a)=>{
+                if(host!=zero)return;
                 if(core.ContainsFullScreenElement){
                     beforeState=WindowState;beforeSize=Bounds;
                     var bounds=Screen.FromControl(this).Bounds;
