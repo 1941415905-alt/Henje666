@@ -1,0 +1,54 @@
+<button id="kitty" class="glass" title="陪小橘玩（P）" aria-expanded="false">
+ <svg viewBox="0 0 40 40"><path fill="#df7b36" d="M5 18 6 5q1-3 4-1l7 5h7l7-5q3-1 3 2l1 12C43 41-2 41 5 18"/><ellipse fill="#fff1d6" cx="20" cy="27" rx="10" ry="6"/><path stroke="#683520" stroke-width="2.6" d="M13 20v2m14-2v2m-8 3h2"/><path stroke="#9c4526" d="M16 10l1 3m3-4v4m4-3-1 3"/></svg>
+ <span><b>小橘</b><small id="mood">梦乡里</small></span>
+</button>
+<aside id="catMenu" class="glass" hidden>
+ <div class="catTop"><strong>陪小橘玩</strong><button id="catZoom" title="镜头跟随小橘" aria-pressed="false">跟随镜头</button><button id="catHide" aria-label="关闭小橘菜单">×</button></div>
+ <div class="meters"><span>饱腹 <b id="sat"></b></span><span>亲密 <b id="bond"></b></span></div>
+ <div id="tricks"></div><div id="petHint">轻点摸头，拖动小橘把它抱起来。</div>
+</aside>
+<div id="catReaction" hidden></div>
+<div id="panes" hidden>
+<section id="computer" class="window" role="dialog" aria-modal="true" aria-label="我的小电脑">
+ <div class="bar"><i class="led"></i>我的小电脑<span class="stretch"></span><button class="closePanel" title="回到房间（Esc）" aria-label="关闭">×</button></div>
+ <div id="desktop">
+  <svg class="land" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#55aaca"/><stop offset=".72" stop-color="#ffe7b4"/></linearGradient><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#1f2a5a"/><stop offset=".8" stop-color="#ba8ba9"/></linearGradient></defs>
+   <path fill="url(#sky)" d="M0 0H960V560H0Z"/><path class="noct" fill="url(#dusk)" d="M0 0H960V560H0Z"/>
+   <circle cx="503" cy="209" r="66" fill="#fff1ad"/>
+   <path fill="#fff8e6" opacity=".72" d="M33 133h241q-3-18-43-19-12-33-51-21-25-46-69-8-35-10-44 23-26-5-34 25M559 168h174q-20-24-54-21-26-44-60-5-42-5-60 26"/>
+   <g class="hills">
+    <path d="M0 355L143 256 218 273 366 190 524 310 690 208 870 255 960 200V560H0Z" fill="#679fa3"/>
+    <path d="M257 253 366 190 462 263 390 238 377 249 346 226 329 243 328 233Z" fill="#fff3dc"/>
+    <path d="M0 317Q128 252 313 320T666 285Q824 240 960 320V560H0Z" fill="#4e8974"/>
+    <path d="M0 375Q159 295 381 361T960 316V560H0Z" fill="#a7bf65"/>
+    <path d="M0 413Q300 374 500 417T960 374V560H0Z" fill="#75984b"/>
+    <path d="M418 560Q613 461 384 411T430 353Q315 364 406 395T550 467Q623 502 581 560Z" fill="#f6d693"/>
+   </g></svg>
+  <div class="pcContent">
+   <div id="leftPc"><div id="pcClock"></div><div id="pcDate"></div><div id="places"></div></div>
+   <section class="memo"><div><b>随手记</b><small id="noteState">本机便签</small></div><textarea id="note" aria-label="随手记" placeholder="今天想记点什么？" maxlength="8000" spellcheck="false"></textarea></section>
+  </div>
+  <div id="appbar"></div>
+ </div>
+</section>
+<section id="storage" class="window" role="dialog" aria-modal="true" aria-label="软件衣柜">
+ <div class="bar"><i class="led"></i>软件衣柜<span class="stretch"></span><button class="closePanel" aria-label="关闭" title="关上柜门（Esc）">×</button></div>
+ <div class="inside">
+  <div class="shelfTop"><strong id="count"></strong><button id="organize">整理</button></div>
+  <div id="appShelf"></div>
+  <button id="addSoft"><span>＋</span> 添加软件</button>
+  <div id="dropTip">拖出图标放到房间，拖到已有图标上可交换。<br>也可从 Windows 拖入快捷方式或程序。</div>
+ </div>
+</section>
+<div id="alertBox" hidden role="status"></div>
+</div>
+<section class="glass" id="roomPanel" aria-label="物品操作" hidden>
+ <div class="head"><b id="toolName"></b><button id="closeTools" title="关闭" aria-label="关闭">×</button></div>
+ <div id="toolBody"></div>
+</section>
+<div id="pursuit" class="glass" hidden><span id="chaseStatus"></span><span class="chaseHelp">指向家具或地面，稍停一下</span><button id="stopGame">结束追逐</button></div>
+<div id="bin" hidden>拖到衣柜收纳</div>
+<div id="carry" hidden></div>
+<input id="loadTrack" hidden type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
+<audio id="player" preload="metadata"></audio>

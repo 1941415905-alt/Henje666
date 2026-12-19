@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晴窗小屋 · 昼夜预览</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#49321f;--panel:#fff8e9ee;--sub:#75563f;--line:#9a613235;--accent:#87442b;--on:#fff6df;--shade:#5f2a1426;--halo:#ffffffac;--edge:clamp(14px,2vw,34px)}
+:root.night{--ink:#ffeed2;--sub:#dbc4ad;--panel:#111c37eb;--line:#fff2cd35;--accent:#ffcb84;--on:#302134;--halo:#ffecbd38;--shade:#02061450;color-scheme:dark}
+body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;color:var(--ink);font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;background:#fcdcc0;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;white-space:nowrap;border-radius:30px;transition:background .2s,color .2s,transform .2s}
+button:focus-visible{outline:3px solid #5294e8;outline-offset:2px}
+button:enabled:hover{background:var(--line)}
+button:active:enabled{transform:scale(.95)}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.35;cursor:default}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:zoom-in;background:radial-gradient(ellipse closest-side,#f6c397,#fcdbbd)}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side,#172c58,#0e1d45);opacity:0;transition:opacity .85s}
+.night #stage:before,.night #moon{opacity:1}
+#frame{position:absolute;transform-origin:0 0;pointer-events:none;will-change:transform}
+img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:fill}
+#moon{opacity:0;transition:opacity .85s ease-in-out}
+.zoom #stage{cursor:grab}
+.zoom #stage.drag{cursor:grabbing}
+.glass{position:fixed;background:var(--panel);border:1px solid var(--halo);box-shadow:0 5px 24px var(--shade),0 1px 4px var(--shade);backdrop-filter:blur(13px);border-radius:40px;display:flex;align-items:center;font-size:14px;font-weight:600;transition:opacity .22s,background-color .55s,color .55s,border-color .55s}
+header{top:var(--edge);left:var(--edge);gap:12px;padding:0 4px}
+.brand{display:flex;align-items:center;position:fixed;height:50px;transition:opacity .22s;color:var(--ink)}
+.brand svg{width:43px;height:43px;stroke-width:1.7}
+.brand b{font-size:19px;letter-spacing:3px;line-height:1.3;font-family:"STZhongsong","Songti SC","SimSun",serif}
+.clock{font-variant-numeric:tabular-nums;color:var(--sub);font-size:12px;font-weight:500;margin-top:4px;letter-spacing:.9px;display:flex;align-items:center;gap:7px}
+.clock i{width:3px;height:3px;border-radius:50%;background:currentColor}
+.zoom .brand{background:var(--panel);border-radius:32px;padding:5px 16px 5px 9px;gap:8px;box-shadow:0 3px 18px var(--shade)}
+.zoom .brand svg{width:36px;height:36px}
+#light{right:var(--edge);top:var(--edge);padding:5px;gap:2px}
+#light button{height:38px;padding:0 15px}
+#dock{bottom:max(var(--edge),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px;gap:2px}
+#dock button{height:40px}
+.spot{padding:0 15px}
+.square{width:40px}
+.v{width:1px;height:21px;background:var(--line);margin:0 6px;flex:none}
+#value{font-size:13px;width:52px;font-variant-numeric:tabular-nums}
+#restore{display:none;right:var(--edge);bottom:var(--edge);height:42px;width:42px;justify-content:center;opacity:.55}
+#restore:hover{opacity:1}
+.hide .glass:not(#restore),.hide header{opacity:0;pointer-events:none;visibility:hidden}
+.hide #restore{display:flex}
+#tip{position:fixed;left:50%;bottom:calc(var(--edge) + 70px);transform:translateX(-50%);white-space:nowrap;background:#28190ccc;color:#fff7eb;font-size:13px;padding:8px 17px;letter-spacing:.4px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .38s}
+#tip.show{opacity:1}
+.hide #tip{display:none}
+@media(max-width:760px),(max-height:540px){
+ :root{--edge:12px}
+ .glass{font-size:13px}
+ .brand,.zoom .brand{height:43px;gap:6px;padding:0 10px;background:var(--panel);border-radius:26px}
+ .brand b{font-size:14px;letter-spacing:1px}
+ .brand svg,.zoom .brand svg{width:28px;height:28px}
+ .clock{font-size:10px;margin-top:1px;gap:4px}
+ #light,#dock{padding:4px}
+ #light button{padding:0 11px;height:33px;gap:4px}
+ .spot{padding:0 11px}
+ #dock button{height:34px}
+ .square{width:34px}
+ .v{margin:0 2px}
+}
+@media(max-width:550px){
+ .spot svg,#light button svg{display:none}
+ #light button,.spot{padding:0 9px}
+ #dock{gap:0}
+ #value{width:43px;font-size:12px}
+ #tip{font-size:12px;padding:8px 12px}
+}
+@media(max-width:380px){
+ #wide,#wideSep,.brand svg,.zoom .brand svg{display:none}
+ :root{--edge:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main id="stage" aria-label="微缩卧室，滚轮缩放，放大后拖动查看，双击放大或还原">
+ <div id="frame">
+  <img id="sunny" draggable="false" alt="日光照进原木卧室，小猫在床上熟睡，书桌旁有一排彩色应用图标" src="data:image/png;base64,DAY_ASSET">
+  <img id="moon" draggable="false" alt="同一间卧室的夜景，床头和书桌亮着暖灯" src="data:image/png;base64,NIGHT_ASSET">
+ </div>
+</main>
+<header class="brand">
+ <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 39V21a18 18 0 0 1 36 0v18M3 40h42M24 4v15M6 21h36"/><circle cx="33" cy="14" r="3.3" fill="currentColor" stroke="none"/><path d="M13 40v-8l2-8 5 5a19 19 0 0 1 8 0l5-5 2 8v8M20 34v1m8-1v1m-5 1 1 1 1-1"/></svg>
+ <div><b>晴窗小屋</b><div class="clock"><time></time><i></i><span id="period"></span></div></div>
+</header>
+<nav class="glass" id="light" aria-label="昼夜模式">
+ <button data-mode="auto" title="跟随电脑时间，早 6 点至晚 6 点为白天"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>自动</button>
+ <button data-mode="day" title="切换到白天"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>白天</button>
+ <button data-mode="night" title="切换到夜晚"><svg viewBox="0 0 24 24"><path d="M20.8 13.6a9 9 0 0 1-10.5-10.4 9 9 0 1 0 10.5 10.4Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg>夜晚</button>
+</nav>
+<nav class="glass" id="dock" aria-label="观看视角">
+ <button class="spot" data-spot="full" title="回到全景（1）"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Zm6 10v-7h6v7"/></svg>全景</button>
+ <button class="spot" data-spot="bed" title="看看小猫（2）"><svg viewBox="0 0 24 24"><path d="M3 19V6m18 13v-6H3v4h18M6 13V9h5a2 2 0 0 1 2 2v2m0-3h5a3 3 0 0 1 3 3"/></svg>床边</button>
+ <button class="spot" data-spot="desk" title="靠近书桌（3）"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="9" rx="1.8"/><path d="M12 12v4M2 16h20M4 16v5m16-5v5"/></svg>书桌</button>
+ <span class="v"></span>
+ <button class="square" id="less" title="缩小（−）" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ <button id="value" title="还原到全景（0）">100%</button>
+ <button class="square" id="more" title="放大（+）" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ <span class="v" id="wideSep"></span>
+ <button class="square" id="wide" title="切换全屏（F）" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+ <button class="square" id="clean" title="隐藏控件（H）" aria-label="隐藏控件"><svg viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+</nav>
+<button id="restore" class="glass" title="显示控件（H）" aria-label="显示控件"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg></button>
+<div id="tip" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement,stage=$('#stage'),frame=$('#frame');
+const modes=[...document.querySelectorAll('[data-mode]')],spots=[...document.querySelectorAll('[data-spot]')];
+let mode='auto',timer,spot='full';
+function tell(t,ms=2800){
+ clearTimeout(timer);$('#tip').textContent=t;$('#tip').classList.add('show');
+ timer=setTimeout(()=>$('#tip').classList.remove('show'),ms);
+}
+function lighting(){
+ const now=new Date(),h=now.getHours(),night=mode==='night'||(mode==='auto'&&(h<6||h>=18));
+ root.classList.toggle('night',night);
+ $('time').textContent=String(h).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ $('#period').textContent=night?'夜晚':'白天';
+ $('#sunny').setAttribute('aria-hidden',night);$('#moon').setAttribute('aria-hidden',!night);
+ modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+}
+modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;lighting();if(mode==='auto')tell('跟随电脑时间 · 06:00 日出，18:00 入夜');else $('#tip').classList.remove('show')});
+lighting();setInterval(lighting,1000);document.addEventListener('visibilitychange',lighting);
+let w,h,baseW,baseH,cam={s:1,x:0,y:0},raf=0;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function bounded(s,x,y){
+ const dx=Math.max(0,(baseW*s-w)/2),dy=Math.max(0,(baseH*s-h)/2);
+ return {s,x:clamp(x,-dx,dx),y:clamp(y,-dy,dy)};
+}
+function paint(c){
+ cam=c;frame.style.transform='translate3d('+((w-baseW*c.s)/2+c.x)+'px,'+((h-baseH*c.s)/2+c.y)+'px,0) scale('+c.s+')';
+ $('#value').textContent=Math.round(c.s*100)+'%';
+ $('#less').disabled=c.s<=1;$('#more').disabled=c.s>=4;root.classList.toggle('zoom',c.s>1.001);
+ spots.forEach(b=>b.setAttribute('aria-pressed',b.dataset.spot===spot));
+}
+function move(c,ms=0){
+ cancelAnimationFrame(raf);if(!ms||matchMedia('(prefers-reduced-motion: reduce)').matches){paint(c);return}
+ const from=cam,t0=performance.now();
+ function tick(t){
+  const p=clamp((t-t0)/ms,0,1),k=p*p*(3-2*p);
+  if(p>=1){paint(c);return}
+  paint(bounded(from.s+(c.s-from.s)*k,from.x+(c.x-from.x)*k,from.y+(c.y-from.y)*k));
+  raf=requestAnimationFrame(tick);
+ }raf=requestAnimationFrame(tick);
+}
+function zoom(target,X=w/2,Y=h/2,ms=0){
+ const s=clamp(target,1,4),ratio=s/cam.s;spot=s===1?'full':'';
+ move(bounded(s,cam.x*ratio+(X-w/2)*(1-ratio),cam.y*ratio+(Y-h/2)*(1-ratio)),ms);
+}
+function focusOn(name,ms=520){
+ spot=name;
+ const [s,x,y]=({full:[1,.5,.5],bed:[2.05,.296,.50],desk:[2.1,.744,.388]})[name];
+ move(bounded(s,(.5-x)*baseW*s,(.5-y)*baseH*s),ms);
+}
+function resize(){
+ const last=baseW||1;
+ w=stage.clientWidth;h=stage.clientHeight;baseW=Math.min(w,1.6*h);baseH=baseW/1.6;
+ frame.style.width=baseW+'px';frame.style.height=baseH+'px';
+ if(spot)focusOn(spot,0);else move(bounded(cam.s,cam.x*baseW/last,cam.y*baseW/last));
+}
+resize();window.addEventListener('resize',resize);
+spots.forEach(b=>b.onclick=()=>focusOn(b.dataset.spot));
+$('#less').onclick=()=>zoom(cam.s/1.25,w/2,h/2,180);
+$('#more').onclick=()=>zoom(cam.s*1.25,w/2,h/2,180);
+$('#value').onclick=()=>focusOn('full');
+stage.addEventListener('wheel',e=>{
+ e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1);
+ zoom(cam.s*Math.exp(-clamp(dy,-200,200)*(e.ctrlKey?.008:.0017)),e.clientX,e.clientY);
+},{passive:false});
+const points=new Map();
+function pair(){
+ const [a,b]=points.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,r:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+let tap,lastTap;
+stage.onpointerdown=e=>{
+ if(e.button!==0||points.size>=2)return;
+ stage.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ stage.classList.add('drag');tap=points.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+};
+stage.onpointermove=e=>{
+ const old=points.get(e.pointerId);if(!old)return;
+ const x=e.clientX,y=e.clientY,prev=points.size===2?pair():null;
+ points.set(e.pointerId,{x,y});
+ if(tap&&Math.hypot(tap.x-x,tap.y-y)>4)tap=null;
+ if(prev){
+  const p=pair();zoom(cam.s*p.r/prev.r,prev.x,prev.y);
+  move(bounded(cam.s,cam.x+p.x-prev.x,cam.y+p.y-prev.y));
+ }else if(!tap&&cam.s>1){
+  spot='';move(bounded(cam.s,cam.x+x-old.x,cam.y+y-old.y));
+ }
+};
+stage.onpointercancel=stage.onlostpointercapture=stage.onpointerup=e=>{
+ if(!points.delete(e.pointerId))return;
+ if(!points.size)stage.classList.remove('drag');
+ if(e.type==='pointerup'&&tap&&performance.now()-tap.t<350){
+  if(lastTap&&tap.t-lastTap.t<380&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<25){
+   if(cam.s>1.01)focusOn('full',360);else zoom(2.2,tap.x,tap.y,360);
+   lastTap=null;
+  }else lastTap=tap;
+ }
+ tap=null;
+};
+$('#wide').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}
+ catch{tell('当前窗口不支持全屏，可在浏览器里按 F11')}
+};
+$('#clean').onclick=$('#restore').onclick=()=>root.classList.toggle('hide');
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(['1','2','3'].includes(k))focusOn(['full','bed','desk'][+k-1]);
+ if(k==='0')focusOn('full');if(k==='+'||k==='=')$('#more').click();if(k==='-')$('#less').click();
+ if(k==='f')$('#wide').click();if(k==='h')root.classList.toggle('hide');
+ if(k==='escape')root.classList.remove('hide');
+});
+tell(matchMedia('(pointer:coarse)').matches?'双指缩放 · 拖动查看 · 双击放大或还原':'滚轮缩放 · 拖动查看 · 双击放大或还原',4200);
+</script>
+</html>

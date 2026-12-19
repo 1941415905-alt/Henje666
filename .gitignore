@@ -1,0 +1,11 @@
+/outputs/
+/work/qa-*/
+/work/four/all.js
+/work/four/bundle.js
+/work/four/app.html
+/work/four/src/
+/work/four/checks/*
+!/work/four/checks/sound.wav
+/work/four/*.jpg
+/work/four/*.log
+node_modules/
