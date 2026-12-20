@@ -1,0 +1,4 @@
+interface:
+  display_name: "henjiwall"
+  short_description: "规划、制作和验收三维交互桌面图标壁纸，支持晴窗小屋续作与交接"
+  default_prompt: "使用 $henjiwall 准备或继续制作我的三维交互桌面图标壁纸，先核对当前需求和已有项目，再推进本轮任务。"
